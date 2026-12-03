@@ -420,6 +420,26 @@ img {
   transform: scale(0.97);
 }
 
+#language-toggle { justify-content: center; min-inline-size: 4rem; }
+#language-toggle[hidden] { display: none; }
+html:lang(zh-CN) .history-date { white-space: normal; }
+
+@media (max-width: 640px) {
+  .site-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto auto;
+    grid-template-areas: "brand language theme" "nav nav nav";
+    gap: .35rem .55rem;
+    padding-block: .5rem;
+  }
+  .header-nav-wrap { display: contents; }
+  .site-brand { grid-area: brand; }
+  #language-toggle { grid-area: language; }
+  #theme-toggle { grid-area: theme; }
+  .nav-links { grid-area: nav; }
+  body .site-main { padding-top: 6.75rem; }
+}
+
 .theme-toggle svg {
   width: 0.92rem;
   height: 0.92rem;

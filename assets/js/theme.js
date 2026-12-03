@@ -7,14 +7,15 @@
     root.setAttribute('data-theme', next);
     if (toggle) {
       var isDark = next === 'dark';
+      var chinese = root.lang === 'zh-CN';
       toggle.setAttribute('aria-pressed', String(isDark));
       toggle.setAttribute(
         'aria-label',
-        isDark ? 'Switch to light theme' : 'Switch to dark theme'
+        chinese ? (isDark ? '切换到浅色主题' : '切换到深色主题') : (isDark ? 'Switch to light theme' : 'Switch to dark theme')
       );
       toggle.setAttribute(
         'title',
-        isDark ? 'Switch to light mode' : 'Switch to dark mode'
+        chinese ? (isDark ? '切换到浅色主题' : '切换到深色主题') : (isDark ? 'Switch to light mode' : 'Switch to dark mode')
       );
     }
     if (persist) {
@@ -26,6 +27,7 @@
 
   // Sync initial button accessibility state with anti-FOUC theme attribute
   applyTheme(root.getAttribute('data-theme') || 'light', false);
+  document.addEventListener('site-language-change', function () { applyTheme(root.getAttribute('data-theme'), false); });
 
   if (toggle) {
     toggle.addEventListener('click', function () {
