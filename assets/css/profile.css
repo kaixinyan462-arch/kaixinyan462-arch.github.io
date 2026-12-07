@@ -1380,16 +1380,10 @@ html:lang(zh-CN) .history-date { white-space: normal; }
   color: var(--accent);
 }
 
-.analytics-settings {
-  color: var(--accent);
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-  border: 0;
-  padding: 0;
-  text-decoration: underline;
-}
-@media print { .analytics-settings { display: none !important; } }
+.site-views { margin-top: .7rem; text-align: center; }
+.site-views strong { color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+
+@media print { .site-views { display: none !important; } }
 
 /* Subtle Entrance Animation (Restrained, Single Pass)
    -------------------------------------------------------------------------- */
