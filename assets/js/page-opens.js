@@ -1,49 +1,48 @@
 (() => {
   if (location.origin !== 'https://kaixinyan462-arch.github.io') return;
-  const endpoint = 'https://script.google.com/macros/s/AKfycbznkZCPtKN8wuO2mtkbHcmmDFT9725gjXBL3kERP102aTdSh5lWpkK3cM3VJzcOFP5G/exec';
+  const api = 'https://abacus.jasoncameron.dev/';
+  const counter = 'kaixinyan462-arch.github.io/site-opens-dec2026';
   function excluded() {
     if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return true;
     try { return localStorage.getItem('kaixin-analytics-consent') === 'decline'; }
     catch { return false; }
   }
-  for (const name of ['_ga', '_ga_YQ070LMLL7']) {
-    document.cookie = name + '=; Max-Age=0; Path=/; Secure; SameSite=Lax';
-  }
   const display = document.getElementById('site-views');
-  const options = { credentials: 'omit', referrerPolicy: 'no-referrer' };
   let total = null;
   let unavailable = false;
 
-  async function showResponse(response) {
-    if (!response.ok) throw new Error('Counter unavailable');
-    const data = await response.json();
-    if (!Number.isSafeInteger(data.total) || data.total < 0) throw new Error('Invalid total');
-    total = Math.max(total || 0, data.total);
-    render();
-  }
-  async function readOnly() {
+  async function request(action) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      await showResponse(await fetch(endpoint, { ...options, cache: 'no-store' }));
-    } catch {
-      unavailable = true;
+      const response = await fetch(api + action + '/' + counter, {
+        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+        keepalive: action === 'hit', signal: controller.signal
+      });
+      if (!response.ok) throw new Error('Counter unavailable');
+      const { value } = await response.json();
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid total');
+      total = Math.max(total || 0, value);
+      unavailable = false;
       render();
+    } finally {
+      clearTimeout(timer);
     }
   }
 
   let counted = false;
-  function count() {
+  async function count() {
     if (document.prerendering) return;
-    if (excluded()) {
-      if (display) readOnly();
-      return;
-    }
     if (counted) return;
     counted = true;
-    const request = fetch(endpoint, { ...options, method: 'POST', body: 'page-open-v1',
-      mode: display ? 'cors' : 'no-cors', keepalive: true });
-    // A failed response may follow a successful write. Never repeat the POST.
-    if (display) request.then(showResponse).catch(readOnly);
-    else request.catch(() => {});
+    if (!excluded()) {
+      try { await request('hit'); return; } catch {}
+    }
+    // A failed hit may already have incremented. Only retry with a read.
+    if (display) {
+      try { await request('get'); }
+      catch { unavailable = true; render(); }
+    }
   }
   document.addEventListener('prerenderingchange', count, { once: true });
   window.addEventListener('pageshow', event => {
